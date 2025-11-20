@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Geo-Science Flashcards</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Load Inter Font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        /* Load Noto Sans KR, JP, SC fonts for multilingual support */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Inter', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
+        }
+
+        /* Styles for 3D flip effect */
+        .card-container {
+            perspective: 1000px; /* Perspective for 3D effect */
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.7s;
+            transform-style: preserve-3d;
+        }
+
+        /* Flip the card 180 degrees on the Y-axis when 'is-flipped' class is added */
+        .card-container.is-flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front,
+        .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden; /* Safari */
+            backface-visibility: hidden; /* Hide the back side */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 1.5rem; /* 24px */
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            padding: 2rem; /* 32px */
+        }
+
+        .card-front {
+            background-color: white;
+            color: #111827; /* gray-900 */
+        }
+
+        .card-back {
+            background-color: #4B5563; /* gray-600 */
+            color: white;
+            transform: rotateY(180deg); /* Pre-rotate the back side */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col justify-center items-center p-4">
+
+    <div class="w-full max-w-md mx-auto">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">
+            Advanced Geo-Science Flashcards
+        </h1>
+
+        <!-- Flashcard Container -->
+        <div id="flashcard-container" class="card-container w-full h-64 md:h-80 rounded-3xl cursor-pointer">
+            <div id="flashcard-inner" class="card-inner w-full h-full">
+                <!-- Card Front (English Word) -->
+                <div class="card-front">
+                    <div id="card-front-content" class="text-center">
+                        <h2 id="english-word" class="text-4xl md:text-5xl font-bold break-all">
+                            Geography
+                        </h2>
+                        <p class="text-gray-500 mt-4 text-lg">
+                            (Click to see translation)
+                        </p>
+                    </div>
+                </div>
+                <!-- Card Back (Translations) -->
+                <div class="card-back">
+                    <div id="card-back-content" class="text-left w-full space-y-4">
+                        <div class="text-2xl">
+                            <span class="font-semibold">🇰🇷 Korean:</span>
+                            <span id="korean-word"></span>
+                        </div>
+                        <div class="text-2xl">
+                            <span class="font-semibold">🇨🇳 Mandarin:</span>
+                            <span id="mandarin-word"></span>
+                        </div>
+                        <div class="text-2xl">
+                            <span class="font-semibold">🇯🇵 Japanese:</span>
+                            <span id="japanese-word"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Counter -->
+        <div id="card-counter" class="text-center text-gray-600 mt-4 text-lg font-medium">
+            Card 1 / 34
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex justify-between mt-6 space-x-4">
+            <button id="prev-btn" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-3 px-6 rounded-lg shadow transition-colors duration-200">
+                Previous
+            </button>
+            <button id="next-btn" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow transition-colors duration-200">
+                Next
+            </button>
+        </div>
+
+        <!-- Shuffle Button -->
+        <div class="mt-4">
+            <button id="shuffle-btn" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg shadow transition-colors duration-200">
+                Shuffle Cards
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Vocabulary list data (New Set 2)
+        const vocabulary = [
+            { english: "geography", korean: "지리", japanese: "地理 (ちり)", mandarin: "地理 (dì lǐ)" },
+            { english: "identify", korean: "확인하다, 식별하다", japanese: "特定する (とくていする)", mandarin: "识别 (shí bié)" },
+            { english: "affect", korean: "영향을 미치다", japanese: "影響を与える (えいきょうをあたえる)", mandarin: "影响 (yǐng xiǎng)" },
+            { english: "environment", korean: "환경", japanese: "環境 (かんきょう)", mandarin: "环境 (huán jìng)" },
+            { english: "describe", korean: "묘사하다, 설명하다", japanese: "描写する (びょうしゃする)", mandarin: "描述 (miáo shù)" },
+            { english: "climate", korean: "기후", japanese: "気候 (きこう)", mandarin: "气候 (qì hòu)" },
+            { english: "landform", korean: "지형", japanese: "地形 (ちけい)", mandarin: "地貌 (dì mà o)" },
+            { english: "terrain", korean: "지형, 지역", japanese: "地形 (ちけい)", mandarin: "地形 (dì xíng)" },
+            { english: "culture", korean: "문화", japanese: "文化 (ぶんか)", mandarin: "文化 (wén huà)" },
+            { english: "refugee", korean: "난민", japanese: "難民 (なんみん)", mandarin: "难民 (nàn mín)" },
+            { english: "government", korean: "정부", japanese: "政府 (せいふ)", mandarin: "政府 (zhèng fǔ)" },
+            { english: "feature", korean: "특징", japanese: "特徴 (とくちょう)", mandarin: "特征 (tè zhēng)" },
+            { english: "trait", korean: "특성", japanese: "特徴 (とくちょう)", mandarin: "特点 (tè diǎn)" },
+            { english: "immigrate", korean: "이민 오다", japanese: "移住する (いじゅうする)", mandarin: "移民 (yí mín)" },
+            { english: "immigrants", korean: "이민자들", japanese: "移民 (いみん)", mandarin: "移民 (yí mín)" },
+            { english: "migrate", korean: "이주하다", japanese: "移動する (いどうする)", mandarin: "迁移 (qiān yí)" },
+            { english: "depend on", korean: "~에 의존하다", japanese: "〜に頼る (〜にたよる)", mandarin: "依赖 (yī lài)" },
+            { english: "adaptation", korean: "적응 (명사)", japanese: "順応 (じゅんのう)", mandarin: "适应 (shì yìng)" },
+            { english: "volume (capacity)", korean: "부피", japanese: "体積（たいせき）", mandarin: "体积 (tǐ jī)" },
+            { english: "dissolve", korean: "녹다 / 용해되다", japanese: "溶ける（とける）／溶解する（ようかいする）", mandarin: "溶解 (róng jiě)" },
+            { english: "evaporation", korean: "증발", japanese: "蒸発（じょうはつ）", mandarin: "蒸发 (zhēng fā)" },
+            { english: "evidence", korean: "증거", japanese: "証拠（しょうこ）", mandarin: "证据 (zhèng jù)" },
+            { english: "measure", korean: "측정하다", japanese: "測る（はかる）／測定する（そくていする）", mandarin: "测量 (cè liáng)" },
+            { english: "mixture", korean: "혼합물", japanese: "混合物（こんごうぶつ）", mandarin: "混合物 (hùn hé wù)" },
+            { english: "observe", korean: "관찰하다", japanese: "観察する（かんさつする）", mandarin: "观察 (guān chá)" },
+            { english: "distribution", korean: "분포", japanese: "分布（ぶんぷ）", mandarin: "分布 (fēn bù)" },
+            { english: "experiment", korean: "실험", japanese: "実験（じっけん）", mandarin: "实验 (shí yàn)" },
+            { english: "predict", korean: "예측하다", japanese: "予測する（よそくする）", mandarin: "预测 (yù cè)" },
+            { english: "temperature", korean: "온도", japanese: "温度（おんど）", mandarin: "温度 (wēn dù)" },
+            { english: "constraint", korean: "제약", japanese: "制約（せいやく）", mandarin: "约束 (yuē shù)" },
+            { english: "natural disaster", korean: "자연재해", japanese: "自然災害（しぜんさいがい）", mandarin: "自然灾害 (zì rán zāi hài)" },
+            { english: "release", korean: "방출하다", japanese: "放出する（ほうしゅつする）", mandarin: "释放 (shì fàng)" },
+            { english: "collection", korean: "수집", japanese: "収集（しゅうしゅう）", mandarin: "收集 (shōu jí)" },
+            { english: "surface", korean: "표면", japanese: "表面（ひょうめん）", mandarin: "表面 (biǎo miàn)" }
+        ];
+
+        let currentCardIndex = 0;
+        let shuffledVocabulary = [...vocabulary]; // Clone the original array
+
+        // Get DOM elements
+        const cardContainer = document.getElementById('flashcard-container');
+        const cardInner = document.getElementById('flashcard-inner');
+        const englishWordEl = document.getElementById('english-word');
+        const koreanWordEl = document.getElementById('korean-word');
+        const mandarinWordEl = document.getElementById('mandarin-word');
+        const japaneseWordEl = document.getElementById('japanese-word');
+        const cardCounterEl = document.getElementById('card-counter');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const shuffleBtn = document.getElementById('shuffle-btn');
+
+        // Function to load card content
+        function loadCard(index) {
+            if (index < 0 || index >= shuffledVocabulary.length) return;
+
+            currentCardIndex = index;
+            const cardData = shuffledVocabulary[index];
+
+            // Card Front (English)
+            englishWordEl.textContent = cardData.english;
+
+            // Card Back (Translations)
+            koreanWordEl.textContent = cardData.korean;
+            mandarinWordEl.textContent = cardData.mandarin;
+            japaneseWordEl.textContent = cardData.japanese;
+
+            // Update counter (Now in English)
+            cardCounterEl.textContent = `Card ${index + 1} / ${shuffledVocabulary.length}`;
+
+            // Reset card to front face
+            cardContainer.classList.remove('is-flipped');
+        }
+
+        // Function to flip card
+        function flipCard() {
+            cardContainer.classList.toggle('is-flipped');
+        }
+
+        // Show next card
+        function nextCard() {
+            const nextIndex = (currentCardIndex + 1) % shuffledVocabulary.length;
+            loadCard(nextIndex);
+        }
+
+        // Show previous card
+        function prevCard() {
+            const prevIndex = (currentCardIndex - 1 + shuffledVocabulary.length) % shuffledVocabulary.length;
+            loadCard(prevIndex);
+        }
+
+        // Shuffle cards (Fisher-Yates algorithm)
+        function shuffleCards() {
+            let m = shuffledVocabulary.length, t, i;
+
+            // While there remain elements to shuffle
+            while (m) {
+                // Pick a remaining element
+                i = Math.floor(Math.random() * m--);
+
+                // And swap it with the current element
+                t = shuffledVocabulary[m];
+                shuffledVocabulary[m] = shuffledVocabulary[i];
+                shuffledVocabulary[i] = t;
+            }
+            
+            // Reset to the first card after shuffling
+            loadCard(0);
+        }
+
+        // Event Listeners
+        cardContainer.addEventListener('click', flipCard);
+        nextBtn.addEventListener('click', nextCard);
+        prevBtn.addEventListener('click', prevCard);
+        shuffleBtn.addEventListener('click', shuffleCards);
+
+        // On page load, shuffle and display the first card
+        shuffleCards();
+        loadCard(0);
+    </script>
+</body>
+</html>
